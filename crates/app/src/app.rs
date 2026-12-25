@@ -27,7 +27,7 @@ use crate::images::{self, Loaded};
 use crate::input::hooks::{self, HookThread, POINTER_POSTED};
 use crate::overlay::Overlay;
 use crate::tray::{self, Checked, Command, Tray};
-use crate::{Options, log, messages, startup};
+use crate::{Options, log, messages, settings, startup};
 
 pub const CLASS: PCWSTR = w!("RadialDeckOverlay");
 
@@ -52,6 +52,8 @@ struct App {
     tray: Tray,
     /// Icons being loaded from files.
     images: Receiver<Loaded>,
+    /// Address of the settings page, once it has been asked for.
+    settings: Option<String>,
 }
 
 thread_local! {
@@ -111,6 +113,7 @@ pub fn start(options: Options) -> Result<JoinHandle<()>> {
         jobs,
         tray,
         images,
+        settings: None,
     }));
     Ok(worker)
 }
@@ -266,6 +269,14 @@ impl App {
         }
     }
 
+    /// Starts serving the settings page on first use.
+    fn settings_page(&mut self) -> std::result::Result<String, String> {
+        if self.settings.is_none() {
+            self.settings = Some(settings::start(self.file.path(), self.window)?);
+        }
+        Ok(self.settings.clone().unwrap_or_default())
+    }
+
     fn run(&mut self, command: Command) {
         match command {
             Command::SetTheme(theme) => {
@@ -276,6 +287,12 @@ impl App {
                     self.tray.notifier().error("Theme not saved", &reason);
                 }
             }
+            Command::Settings => match self.settings_page() {
+                Ok(url) => {
+                    let _ = self.jobs.send(Job::Settings(url));
+                }
+                Err(reason) => self.tray.notifier().error("Settings", &reason),
+            },
             Command::EditConfig => {
                 let _ = self.jobs.send(Job::Edit(PathBuf::from(self.file.path())));
             }

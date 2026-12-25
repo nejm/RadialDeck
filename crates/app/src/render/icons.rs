@@ -2,16 +2,20 @@
 
 use radialdeck_core::config::Action;
 
-const ICONS: [(&str, &str); 9] = [
-    ("app", include_str!("../../assets/icons/app.svg")),
-    ("close", include_str!("../../assets/icons/close.svg")),
-    ("download", include_str!("../../assets/icons/download.svg")),
-    ("folder", include_str!("../../assets/icons/folder.svg")),
-    ("globe", include_str!("../../assets/icons/globe.svg")),
-    ("grid", include_str!("../../assets/icons/grid.svg")),
-    ("star", include_str!("../../assets/icons/star.svg")),
-    ("terminal", include_str!("../../assets/icons/terminal.svg")),
-    ("user", include_str!("../../assets/icons/user.svg")),
+macro_rules! icons {
+    ($($name:literal)*) => {
+        &[$(($name, include_str!(concat!("../../assets/icons/", $name, ".svg")))),*]
+    };
+}
+
+/// Names and SVG sources, in alphabetical order.
+#[rustfmt::skip]
+pub const ICONS: &[(&str, &str)] = icons![
+    "app" "archive" "bell" "book" "bookmark" "briefcase" "calculator" "calendar" "camera" "cart"
+    "chart" "chat" "clock" "close" "cloud" "code" "coffee" "database" "download" "edit" "file"
+    "folder" "game" "globe" "grid" "headphones" "heart" "home" "image" "key" "link" "lock"
+    "mail" "mic" "monitor" "moon" "music" "phone" "pin" "play" "power" "printer" "search"
+    "settings" "shield" "star" "sun" "terminal" "trash" "upload" "user" "users" "video" "zap"
 ];
 
 /// The SVG source of an icon. Unknown names get the generic one.
@@ -19,7 +23,7 @@ pub fn source(name: &str) -> &'static str {
     ICONS
         .iter()
         .find(|(known, _)| *known == name)
-        .map_or(ICONS[0].1, |(_, svg)| svg)
+        .map_or(include_str!("../../assets/icons/app.svg"), |(_, svg)| svg)
 }
 
 pub fn is_built_in(name: &str) -> bool {

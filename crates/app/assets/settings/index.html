@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>RadialDeck settings</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" hidden>
+  <main>
+    <section class="stage" aria-label="Wheel">
+      <div id="wheel"></div>
+      <p id="hint"></p>
+    </section>
+    <section class="panel">
+      <nav id="tabs" aria-label="Settings"></nav>
+      <div id="pane"></div>
+    </section>
+  </main>
+  <footer>
+    <p id="status" role="status"></p>
+    <button id="discard" type="button">Discard changes</button>
+    <button id="save" type="button" class="primary">Save changes</button>
+  </footer>
+</div>
+<div id="blocked" role="alert" hidden></div>
+<dialog id="picker" aria-labelledby="picker-title">
+  <header>
+    <h2 id="picker-title">Choose an icon</h2>
+    <input id="picker-search" type="search" placeholder="Search icons" aria-label="Search icons">
+  </header>
+  <div id="picker-grid"></div>
+  <footer>
+    <p id="picker-note" role="status"></p>
+    <button id="picker-file" type="button">Use a picture or program…</button>
+    <button id="picker-close" type="button">Cancel</button>
+  </footer>
+</dialog>
+<noscript>Turn on JavaScript for this page to change the settings.</noscript>
+<script src="script.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ mod input;
 mod log;
 mod overlay;
 mod render;
+mod settings;
 mod startup;
 mod themes;
 mod tray;

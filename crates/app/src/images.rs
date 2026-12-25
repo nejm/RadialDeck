@@ -61,7 +61,7 @@ struct Request {
     is_configured: bool,
 }
 
-enum Source {
+pub enum Source {
     /// An `icon` value, relative to the config's folder.
     Icon(PathBuf),
     /// Whatever Explorer shows for this program.
@@ -89,13 +89,7 @@ pub fn load(config: &Config, folder: &Path, window: HWND) -> Receiver<Loaded> {
     let window = window.0 as usize;
     let (sender, receiver) = channel();
     let work = move || {
-        // SAFETY: paired with CoUninitialize below, on the same thread.
-        let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
-        let loaded = load_all(requests);
-        if com.is_ok() {
-            // SAFETY: balances the call above; every interface was released by load_all.
-            unsafe { CoUninitialize() };
-        }
+        let loaded = with_com(|| load_all(requests));
         // Fails if a newer load replaced this one.
         if sender.send(loaded).is_ok() {
             // SAFETY: posting carries no pointers, and fails cleanly if the window is gone.
@@ -112,6 +106,34 @@ pub fn load(config: &Config, folder: &Path, window: HWND) -> Receiver<Loaded> {
     // Without the thread, the built-in icons stay.
     let _ = std::thread::Builder::new().name("icons".into()).spawn(work);
     receiver
+}
+
+/// Loads one picture now, on a thread that does not use COM otherwise.
+pub fn load_alone(source: Source) -> std::result::Result<Image, String> {
+    let mut loaded = with_com(|| {
+        load_all(vec![Request {
+            key: String::new(),
+            label: String::new(),
+            source,
+            is_configured: true,
+        }])
+    });
+    match loaded.failures.pop() {
+        Some(failure) => Err(failure.reason),
+        None => loaded.images.remove("").ok_or_else(String::new),
+    }
+}
+
+/// `body` must release every interface before it returns.
+fn with_com<R>(body: impl FnOnce() -> R) -> R {
+    // SAFETY: paired with CoUninitialize below, on the same thread.
+    let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+    let result = body();
+    if com.is_ok() {
+        // SAFETY: balances the call above.
+        unsafe { CoUninitialize() };
+    }
+    result
 }
 
 fn requests(config: &Config, folder: &Path) -> Vec<Request> {

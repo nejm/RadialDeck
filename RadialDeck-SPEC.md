@@ -13,9 +13,10 @@ This replaces the earlier Electron and WPF versions. Do not reuse their architec
 - Three themes, switchable live from the tray: Segments, Glass, Cards
 - One JSON config file, reloaded on save
 - Tray icon and optional start with Windows
+- Settings page in the browser, opened from the tray (added after milestone 7)
 
 **Not in v1**
-- Settings window, installer, import/export, auto-update
+- Installer, import/export, auto-update
 - Different wheels per active app
 - Terminal in the folder currently open in File Explorer
 - Real background blur (Glass uses a translucent fill)
@@ -30,7 +31,7 @@ This replaces the earlier Electron and WPF versions. Do not reuse their architec
 - Direct2D + DirectWrite for drawing, DirectComposition for the transparent overlay
 - `serde` + `serde_json` (with `preserve_order`) for config
 - Tray icon and notifications through `Shell_NotifyIconW`
-- No web UI, no UI framework, no async runtime
+- No web UI for the wheel, no UI framework, no async runtime. The settings page is the one exception: plain HTML, CSS and JavaScript in the exe, shown by the user's own browser
 - Small helper crates are fine for embedding the manifest and icon, and for logging. Ask before adding anything else
 
 **Build**
@@ -54,6 +55,7 @@ radialdeck/
 │  └─ app/
 │     ├─ build.rs               manifest and icon
 │     ├─ assets/icons/          built-in SVG icons
+│     ├─ assets/settings/       the settings page
 │     └─ src/
 │        ├─ main.rs             startup, single instance, message loop
 │        ├─ input/              hooks, SendInput replay
@@ -61,6 +63,7 @@ radialdeck/
 │        ├─ render/             Direct2D device, text, shadows, icons
 │        ├─ themes/             segments, glass, cards
 │        ├─ actions/            one module per action type
+│        ├─ settings/           local server for the settings page, file dialogs
 │        ├─ config_watch.rs
 │        └─ tray.rs
 ```
@@ -287,12 +290,20 @@ The main ring has no permanent labels. The center shows the selected label, so i
 ## 9. Tray menu
 
 - Theme ▸ Segments / Glass / Cards (check mark on the current one)
-- Edit config
+- Settings
+- Edit config file
 - Pause RadialDeck (removes the hooks)
 - Start with Windows (`HKCU\...\Run`)
 - Quit
 
 Add the tray icon again when Explorer restarts (`TaskbarCreated` message). Allow a single instance only, using a named mutex. Write logs to `%LOCALAPPDATA%\RadialDeck\logs`: errors and lifecycle events only, **never keystrokes**.
+
+### Settings page
+
+- Served from `127.0.0.1` on a free port, started the first time Settings is chosen. The config decides which programs run, so every address starts with a random key and requests under another host name are refused
+- Edits the whole config: menu, icons, theme, accents, triggers, start with Windows. The app checks it with the same rules as the file before writing it, and the normal reload applies it
+- Refuses to overwrite changes made elsewhere since the page was loaded, unless the user saves again
+- Files and folders are chosen in Windows' own dialogs, since a browser does not reveal full paths
 
 ## 10. Known limits
 

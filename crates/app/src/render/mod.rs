@@ -208,3 +208,77 @@ fn create_d3d(driver: D3D_DRIVER_TYPE) -> Result<ID3D11Device> {
     }
     device.ok_or_else(windows::core::Error::empty)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use radialdeck_core::config::Color;
+
+    /// Direct2D reads less SVG than browsers do, and one bad icon would stop the whole wheel.
+    #[test]
+    fn every_icon_is_drawn() {
+        const SIZE: u32 = 48;
+        // SAFETY: COM calls with valid arguments, all on this thread. The mapped rows are read
+        // before Unmap.
+        unsafe {
+            let dxgi: IDXGIDevice3 = create_d3d(D3D_DRIVER_TYPE_WARP).unwrap().cast().unwrap();
+            let factory: ID2D1Factory1 =
+                D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None).unwrap();
+            let device = factory.CreateDevice(&dxgi).unwrap();
+            let context = device
+                .CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)
+                .unwrap();
+            let bitmap = |options| {
+                let properties = D2D1_BITMAP_PROPERTIES1 {
+                    pixelFormat: D2D1_PIXEL_FORMAT {
+                        format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                        alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
+                    },
+                    dpiX: 96.0,
+                    dpiY: 96.0,
+                    bitmapOptions: options,
+                    ..Default::default()
+                };
+                let size = D2D_SIZE_U {
+                    width: SIZE,
+                    height: SIZE,
+                };
+                context.CreateBitmap(size, None, 0, &properties).unwrap()
+            };
+            let target = bitmap(D2D1_BITMAP_OPTIONS_TARGET);
+            let copy = bitmap(D2D1_BITMAP_OPTIONS_CPU_READ | D2D1_BITMAP_OPTIONS_CANNOT_DRAW);
+            context.SetTarget(&target);
+            let mut canvas = Canvas::new(&context).unwrap();
+            let middle = SIZE as f32 / 2.0;
+            for (name, _) in icons::ICONS {
+                context.BeginDraw();
+                context.Clear(None);
+                canvas.set_origin(Point {
+                    x: middle,
+                    y: middle,
+                });
+                let center = Point { x: 0.0, y: 0.0 };
+                canvas
+                    .icon(
+                        Icon::BuiltIn(name),
+                        center,
+                        SIZE as f32,
+                        Color::rgb(0xFFFFFF),
+                    )
+                    .unwrap();
+                context.EndDraw(None, None).unwrap();
+                copy.CopyFromBitmap(None, &target, None).unwrap();
+                let map = copy.Map(D2D1_MAP_OPTIONS_READ).unwrap();
+                let visible = (0..SIZE * SIZE)
+                    .filter(|i| {
+                        *map.bits
+                            .add((i / SIZE * map.pitch + i % SIZE * 4 + 3) as usize)
+                            > 128
+                    })
+                    .count();
+                copy.Unmap().unwrap();
+                assert!(visible > 100, "{name}: {visible} pixels");
+            }
+        }
+    }
+}

@@ -23,6 +23,7 @@ pub struct Tray {
 #[derive(Clone, Copy)]
 pub enum Command {
     SetTheme(Theme),
+    Settings,
     EditConfig,
     Pause,
     StartWithWindows,
@@ -129,6 +130,7 @@ pub fn show_menu(window: HWND, at: (i32, i32), checked: &Checked) -> Option<Comm
     };
     let themes = Menu::new().ok()?;
     let menu = Menu::new().ok()?;
+    add(&menu, "Settings", false, Command::Settings).ok()?;
     for choice in Theme::ALL {
         add(
             &themes,
@@ -139,7 +141,7 @@ pub fn show_menu(window: HWND, at: (i32, i32), checked: &Checked) -> Option<Comm
         .ok()?;
     }
     menu.add_submenu("Theme", themes).ok()?;
-    add(&menu, "Edit config", false, Command::EditConfig).ok()?;
+    add(&menu, "Edit config file", false, Command::EditConfig).ok()?;
     add(&menu, "Pause RadialDeck", checked.paused, Command::Pause).ok()?;
     add(
         &menu,

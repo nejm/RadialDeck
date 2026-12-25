@@ -3,7 +3,7 @@
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
 
-use radialdeck_core::config::{self, Config};
+use radialdeck_core::config::{self, Config, ConfigError};
 
 use serde_json::Value;
 
@@ -93,6 +93,32 @@ impl ConfigFile {
             Ok(config) => Reading::Loaded(Box::new(config)),
             Err(error) => Reading::Invalid(error.to_string()),
         }
+    }
+}
+
+pub enum SaveError {
+    /// The file is no longer the one the changes were made from.
+    Changed,
+    Refused(ConfigError),
+    Io(String),
+}
+
+/// Replaces the whole file with a valid config, if it still holds `base`.
+pub fn save(path: &Path, base: Option<&str>, text: &str) -> Result<(), SaveError> {
+    config::parse(text).map_err(SaveError::Refused)?;
+    if let Some(base) = base
+        && std::fs::read_to_string(path)? != base
+    {
+        return Err(SaveError::Changed);
+    }
+    // As in `set`, follow a link.
+    replace(&path.canonicalize()?, text)?;
+    Ok(())
+}
+
+impl From<Error> for SaveError {
+    fn from(error: Error) -> Self {
+        Self::Io(readable(&error))
     }
 }
 

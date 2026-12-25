@@ -27,6 +27,8 @@ pub enum Job {
     Run(Item),
     /// Open a file in the user's editor.
     Edit(PathBuf),
+    /// Open the settings page, at this address, in the user's browser.
+    Settings(String),
 }
 
 pub fn start(notifier: Notifier) -> (Sender<Job>, JoinHandle<()>) {
@@ -46,7 +48,8 @@ fn run(jobs: &Receiver<Job>, notifier: Notifier) {
         allow_foreground();
         let (label, result) = match &job {
             Job::Run(item) => (item.label.as_str(), run_action(&item.action)),
-            Job::Edit(path) => ("Edit config", edit(path)),
+            Job::Edit(path) => ("Edit config file", edit(path)),
+            Job::Settings(url) => ("Settings", system::shell_open(url, "", None)),
         };
         if let Err(reason) = result {
             notifier.error(label, &reason);
@@ -68,7 +71,7 @@ fn run_action(action: &Action) -> Result<(), String> {
 }
 
 /// Uses the program associated with the file type, or Notepad if there is none.
-fn edit(path: &Path) -> Result<(), String> {
+pub fn edit(path: &Path) -> Result<(), String> {
     system::shell_open(&path.to_string_lossy(), "", None)
         .or_else(|_| system::launch(Path::new("notepad.exe"), &[path], None))
 }
