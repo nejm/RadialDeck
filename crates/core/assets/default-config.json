@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "theme": "segments",
+  "startWithWindows": false,
+  "triggers": {
+    "keyboard": { "enabled": true, "keys": "Ctrl+Alt+Space" },
+    "mouse": { "enabled": true, "button": "XButton2", "holdMs": 180, "movePx": 12 }
+  },
+  "accents": { "segments": "#FFB224", "glass": "#4C9BFF", "cards": "#1F4FD8" },
+  "menu": {
+    "up": {
+      "label": "Folders", "icon": "folder",
+      "items": [
+        { "label": "Documents", "action": { "type": "folder", "path": "%USERPROFILE%\\Documents" } }
+      ]
+    },
+    "right": {
+      "label": "Browser", "icon": "globe",
+      "items": [
+        { "label": "Personal", "icon": "user", "action": { "type": "browser", "browser": "brave", "profile": "Default" } }
+      ]
+    },
+    "down": {
+      "label": "Programs", "icon": "grid",
+      "items": [
+        { "label": "Notepad", "action": { "type": "program", "path": "%WINDIR%\\System32\\notepad.exe" } }
+      ]
+    },
+    "left": {
+      "label": "Terminal", "icon": "terminal",
+      "items": [
+        { "label": "Home", "action": { "type": "terminal", "path": "%USERPROFILE%" } }
+      ]
+    },
+    "upLeft": { "label": "Downloads", "icon": "download", "action": { "type": "folder", "path": "%USERPROFILE%\\Downloads" } }
+  }
+}

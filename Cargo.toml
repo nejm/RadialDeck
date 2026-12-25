@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/app", "crates/core"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+# Keep the default panic = "unwind": the hook callbacks rely on catch_unwind.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
