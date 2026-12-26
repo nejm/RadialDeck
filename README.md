@@ -8,6 +8,12 @@ A radial launcher for Windows. Hold a keyboard shortcut or a mouse side button, 
 - **Three themes:** Segments, Glass and Cards
 - **Settings page** with an icon picker, and a plain JSON file behind it
 
+## Download
+
+Get `radialdeck.exe` from the [latest release](https://github.com/nejm/RadialDeck/releases/latest), put it where you like and run it. It needs 64-bit Windows.
+
+The exe is not signed, so Windows SmartScreen may warn you the first time. To run it anyway, choose **More info**, then **Run anyway**.
+
 ## Using it
 
 | Input | Result |
