@@ -2,7 +2,7 @@
 
 A radial launcher for Windows. Hold a keyboard shortcut or a mouse side button, move toward an item, and release to run it.
 
-<p align="center"><img src="docs/segments.png" width="480" alt="The wheel in the Segments theme, with the Programs submenu open and Paint selected"></p>
+<p align="center"><img src="docs/wheel.gif" width="480" alt="The wheel opens at the pointer, the pointer moves to Programs, its submenu opens, and Paint is selected"></p>
 
 - **Fast and small:** one exe written in Rust, with no runtime to install
 - **Eight directions,** each holding one action or a submenu of up to eight items
