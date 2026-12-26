@@ -2,11 +2,17 @@
 
 A radial launcher for Windows. Hold a keyboard shortcut or a mouse side button, move toward an item, and release to run it.
 
+<p align="center"><img src="docs/segments.png" width="480" alt="The wheel in the Segments theme, with the Programs submenu open and Paint selected"></p>
+
 - **Fast and small:** one exe written in Rust, with no runtime to install
 - **Eight directions,** each holding one action or a submenu of up to eight items
 - **Four kinds of action:** open a folder, a browser profile, a program or a terminal
 - **Three themes:** Segments, Glass and Cards
 - **Settings page** with an icon picker, and a plain JSON file behind it
+
+| Glass | Cards |
+|---|---|
+| <img src="docs/glass.png" width="330" alt="The same menu in the Glass theme: round icons on a dark disc"> | <img src="docs/cards.png" width="480" alt="The same menu in the Cards theme: white cards around the pointer"> |
 
 ## Download
 
@@ -30,6 +36,8 @@ The tray icon's menu has the theme, the settings, a pause switch, "Start with Wi
 ## Settings
 
 Choose **Settings** in the tray menu. The page opens in your browser, but it is served by RadialDeck itself and can only be reached from your own computer.
+
+<p align="center"><img src="docs/settings.png" width="720" alt="The Settings page: a preview of the wheel on the left, and the selected spot's name, icon and items on the right"></p>
 
 Everything is stored in `%APPDATA%\RadialDeck\config.json`, which you can also edit by hand: changes apply as soon as the file is saved. If the file has a mistake, RadialDeck keeps the last valid version and tells you where the problem is. The format is described in [the spec](RadialDeck-SPEC.md#7-config).
 
