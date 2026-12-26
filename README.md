@@ -70,3 +70,7 @@ cargo test -p radialdeck settings_page_alone -- --ignored --nocapture
 - Some full-screen games and anti-cheat tools dislike global input hooks. Use Pause in the tray menu.
 
 Logs are in `%LOCALAPPDATA%\RadialDeck\logs`. They hold errors and events such as start and stop, never keystrokes.
+
+## License
+
+[MIT](LICENSE)
